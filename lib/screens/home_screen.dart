@@ -7,6 +7,7 @@ import 'package:myapp/screens/product_detail_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:myapp/providers/cart_provider.dart';
 import 'package:myapp/screens/cart_screen.dart';
+import 'package:myapp/screens/order_history_screen.dart'; // <-- Added
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -40,7 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
     } catch (e) {
-      print('Error fetching user role: $e');
+      debugPrint('Error fetching user role: $e');
     }
   }
 
@@ -48,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       await FirebaseAuth.instance.signOut();
     } catch (e) {
-      print('Error signing out: $e');
+      debugPrint('Error signing out: $e');
     }
   }
 
@@ -77,6 +78,20 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
+          // --- NEW: My Orders Button ---
+          IconButton(
+            icon: const Icon(Icons.receipt_long),
+            tooltip: 'My Orders',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const OrderHistoryScreen(),
+                ),
+              );
+            },
+          ),
+
           // Admin Panel button only for admins
           if (_userRole == 'admin')
             IconButton(
@@ -89,6 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
               },
             ),
 
+          // Logout
           IconButton(icon: const Icon(Icons.logout), onPressed: _signOut),
         ],
       ),

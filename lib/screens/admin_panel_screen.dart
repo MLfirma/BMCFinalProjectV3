@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:myapp/screens/admin_order_screen.dart';
 
 class AdminPanelScreen extends StatefulWidget {
   const AdminPanelScreen({super.key});
@@ -9,17 +10,12 @@ class AdminPanelScreen extends StatefulWidget {
 }
 
 class _AdminPanelScreenState extends State<AdminPanelScreen> {
-  // Form key to validate input
   final _formKey = GlobalKey<FormState>();
-
-  // Controllers for form fields
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _imageUrlController = TextEditingController();
-
   bool _isLoading = false;
-
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   @override
@@ -31,12 +27,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
     super.dispose();
   }
 
-  // Upload product to Firestore
   Future<void> _uploadProduct() async {
     if (!_formKey.currentState!.validate()) return;
-
     setState(() => _isLoading = true);
-
     try {
       await _firestore.collection('products').add({
         'name': _nameController.text.trim(),
@@ -46,12 +39,10 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         'createdAt': FieldValue.serverTimestamp(),
       });
 
-      // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Product uploaded successfully!')),
       );
 
-      // Clear the form
       _formKey.currentState!.reset();
       _nameController.clear();
       _descriptionController.clear();
@@ -69,81 +60,131 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Admin - Add Product')),
+      appBar: AppBar(title: const Text('Admin Panel')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Image URL
-              TextFormField(
-                controller: _imageUrlController,
-                decoration: const InputDecoration(labelText: 'Image URL'),
-                keyboardType: TextInputType.url,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter an image URL';
-                  }
-                  if (!value.startsWith('http')) {
-                    return 'Please enter a valid URL (http:// or https://)';
-                  }
-                  return null;
-                },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // --------------------------
+            // Manage All Orders Button
+            // --------------------------
+            ElevatedButton.icon(
+              icon: const Icon(Icons.list_alt),
+              label: const Text('Manage All Orders'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.indigo,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                textStyle: const TextStyle(fontSize: 16),
               ),
-              const SizedBox(height: 16),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const AdminOrderScreen(),
+                  ),
+                );
+              },
+            ),
+            const Divider(height: 30, thickness: 1),
 
-              // Product Name
-              TextFormField(
-                controller: _nameController,
-                decoration: const InputDecoration(labelText: 'Product Name'),
-                validator: (value) => value == null || value.isEmpty
-                    ? 'Please enter a name'
-                    : null,
-              ),
-              const SizedBox(height: 16),
-
-              // Description
-              TextFormField(
-                controller: _descriptionController,
-                decoration: const InputDecoration(labelText: 'Description'),
-                maxLines: 3,
-                validator: (value) => value == null || value.isEmpty
-                    ? 'Please enter a description'
-                    : null,
-              ),
-              const SizedBox(height: 16),
-
-              // Price
-              TextFormField(
-                controller: _priceController,
-                decoration: const InputDecoration(labelText: 'Price'),
-                keyboardType: TextInputType.number,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter a price';
-                  }
-                  if (double.tryParse(value) == null) {
-                    return 'Please enter a valid number';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 20),
-
-              // Upload Button
-              ElevatedButton(
-                onPressed: _isLoading ? null : _uploadProduct,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+            // --------------------------
+            // Add Product Header
+            // --------------------------
+            Row(
+              children: const [
+                Icon(Icons.add_box, color: Colors.indigo),
+                SizedBox(width: 8),
+                Text(
+                  'Add New Product',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
-                child: _isLoading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text('Upload Product'),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            // --------------------------
+            // Add Product Form
+            // --------------------------
+            Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Image URL
+                  TextFormField(
+                    controller: _imageUrlController,
+                    decoration: const InputDecoration(labelText: 'Image URL'),
+                    keyboardType: TextInputType.url,
+                    validator: (value) {
+                      if (value == null || value.isEmpty)
+                        return 'Please enter an image URL';
+                      if (!value.startsWith('http'))
+                        return 'Please enter a valid URL (http:// or https://)';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Product Name
+                  TextFormField(
+                    controller: _nameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Product Name',
+                    ),
+                    validator: (value) => value == null || value.isEmpty
+                        ? 'Please enter a name'
+                        : null,
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Description
+                  TextFormField(
+                    controller: _descriptionController,
+                    decoration: const InputDecoration(labelText: 'Description'),
+                    maxLines: 3,
+                    validator: (value) => value == null || value.isEmpty
+                        ? 'Please enter a description'
+                        : null,
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Price
+                  TextFormField(
+                    controller: _priceController,
+                    decoration: const InputDecoration(labelText: 'Price'),
+                    keyboardType: TextInputType.number,
+                    validator: (value) {
+                      if (value == null || value.isEmpty)
+                        return 'Please enter a price';
+                      if (double.tryParse(value) == null)
+                        return 'Please enter a valid number';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Upload Button
+                  ElevatedButton.icon(
+                    onPressed: _isLoading ? null : _uploadProduct,
+                    icon: _isLoading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Icon(Icons.upload),
+                    label: Text(_isLoading ? 'Uploading...' : 'Upload Product'),
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

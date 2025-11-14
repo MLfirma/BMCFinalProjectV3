@@ -7,9 +7,13 @@ import 'package:myapp/screens/auth_wrapper.dart';
 import 'package:myapp/providers/cart_provider.dart';
 
 Future<void> main() async {
+  // Ensure Flutter engine is initialized
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+
+  // Preserve splash screen while Firebase initializes
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
+  // Initialize Firebase
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
@@ -18,10 +22,12 @@ Future<void> main() async {
     debugPrint("Firebase initialization error: $e");
   }
 
+  // Provide CartProvider to the entire app
   runApp(
     ChangeNotifierProvider(create: (_) => CartProvider(), child: const MyApp()),
   );
 
+  // Remove splash screen
   FlutterNativeSplash.remove();
 }
 
